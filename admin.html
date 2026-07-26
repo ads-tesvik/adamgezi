@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ADAM Gezi — Yönetim Paneli</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --bg: #f5f3ef; --card: #fff; --primary: #1a2744; --gold: #c9a96e; --gold-dark: #b89344;
+      --text: #2c2c2c; --text-light: #6b6b6b; --border: #e5e0d8; --success: #3a7d5a;
+      --warning: #d4a017; --error: #c0392b; --radius: 10px; --shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* LOGIN */
+    .login-overlay {
+      position: fixed; inset: 0; background: var(--primary); z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .login-box {
+      background: white; padding: 40px; border-radius: var(--radius); box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      text-align: center; max-width: 380px; width: 90%;
+    }
+    .login-box h1 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 4px; }
+    .login-box h1 span { color: var(--gold); }
+    .login-box p { font-size: 0.85rem; color: var(--text-light); margin-bottom: 20px; }
+    .login-box input {
+      width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius);
+      font-family: 'Inter', sans-serif; font-size: 1rem; text-align: center; margin-bottom: 12px;
+    }
+    .login-box input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,169,110,0.15); }
+    .login-box .login-error { color: var(--error); font-size: 0.8rem; min-height: 20px; margin-top: 4px; }
+
+    /* HEADER */
+    .admin-header {
+      background: var(--primary); color: white; padding: 16px 28px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .admin-header h2 { font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+    .admin-header h2 span { color: var(--gold); }
+    .header-actions { display: flex; gap: 8px; }
+    .btn {
+      padding: 10px 20px; border-radius: var(--radius); font-family: 'Inter', sans-serif;
+      font-size: 0.85rem; font-weight: 500; cursor: pointer; border: none; transition: all 0.2s;
+    }
+    .btn-sm { padding: 6px 14px; font-size: 0.78rem; }
+    .btn-xs { padding: 4px 10px; font-size: 0.7rem; border-radius: 6px; }
+    .btn-primary { background: var(--gold); color: var(--primary); font-weight: 600; }
+    .btn-primary:hover { background: var(--gold-dark); }
+    .btn-outline { background: rgba(255,255,255,0.12); color: white; }
+    .btn-outline:hover { background: rgba(255,255,255,0.25); }
+    .btn-danger { background: var(--error); color: white; }
+    .btn-success { background: var(--success); color: white; }
+
+    /* TABS */
+    .tab-nav {
+      display: flex; gap: 0; background: white; border-bottom: 2px solid var(--border);
+      padding: 0 24px; overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 14px 24px; background: none; border: none; border-bottom: 2px solid transparent;
+      font-family: 'Inter', sans-serif; font-size: 0.88rem; font-weight: 500; color: var(--text-light);
+      cursor: pointer; white-space: nowrap; margin-bottom: -2px; transition: all 0.2s;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--gold); font-weight: 600; }
+    .tab-btn:hover { color: var(--primary); }
+
+    /* TAB CONTENT */
+    .tab-content { display: none; padding: 24px; max-width: 1400px; margin: 0 auto; }
+    .tab-content.active { display: block; }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .stat-card { background: var(--card); padding: 18px; border-radius: var(--radius); box-shadow: var(--shadow); text-align: center; }
+    .stat-card .num { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+    .stat-card .lbl { font-size: 0.78rem; color: var(--text-light); margin-top: 2px; }
+
+    /* TABLE */
+    .table-wrap { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th { background: #faf8f4; padding: 12px 14px; text-align: left; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-light); border-bottom: 2px solid var(--border); white-space: nowrap; }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    tr:hover td { background: #fdfcf9; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;
+    }
+    .badge-pending { background: rgba(212,160,23,0.12); color: var(--warning); }
+    .badge-approved { background: rgba(58,125,90,0.12); color: var(--success); }
+    .badge-cancelled { background: rgba(192,57,43,0.12); color: var(--error); }
+
+    /* FORM */
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--primary); margin-bottom: 4px; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px;
+      font-family: 'Inter', sans-serif; font-size: 0.88rem; color: var(--text); background: white;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,169,110,0.1);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* CONTENT CARDS */
+    .content-card {
+      background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 20px; margin-bottom: 16px; border: 1px solid var(--border);
+    }
+    .content-card h4 { font-size: 1rem; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .image-preview {
+      width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px;
+      margin-top: 8px; background: var(--bg); border: 1px dashed var(--border);
+    }
+    .image-preview[src=""], .image-preview:not([src]) { display: none; }
+    .drop-zone {
+      border: 2px dashed var(--border); border-radius: 10px; padding: 28px;
+      text-align: center; cursor: pointer; transition: all 0.2s;
+      background: var(--bg); color: var(--text-light); font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--gold); background: rgba(201,169,110,0.08); color: var(--primary);
+    }
+    .drop-zone .dz-icon { font-size: 2rem; display: block; margin-bottom: 6px; }
+    .drop-zone input[type="file"] { display: none; }
+
+    /* EMAIL COMPOSER */
+    .email-composer {
+      background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 24px; border: 1px solid var(--border);
+    }
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      padding: 14px 24px; border-radius: 8px; color: white; font-weight: 500; font-size: 0.88rem;
+      opacity: 0; transform: translateY(20px); transition: all 0.3s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast-success { background: var(--success); }
+    .toast-error { background: var(--error); }
+
+    @media (max-width: 768px) {
+      .form-row { grid-template-columns: 1fr; }
+      .tab-btn { padding: 12px 16px; font-size: 0.8rem; }
+      .admin-header { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== LOGIN ===== -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+      <h1>◆ ADAM <span>Gezi</span></h1>
+      <p>Yönetim Paneli</p>
+      <input type="password" id="loginPassword" placeholder="Şifre" autofocus>
+      <button class="btn btn-primary" onclick="doLogin()" style="width:100%;">Giriş</button>
+      <p class="login-error" id="loginError"></p>
+    </div>
+  </div>
+
+  <!-- ===== MAIN PANEL ===== -->
+  <div id="mainPanel" style="display:none;">
+    <header class="admin-header">
+      <h2>◆ ADAM <span>Gezi</span> — Yönetim Paneli</h2>
+      <div class="header-actions">
+        <button class="btn btn-outline btn-sm" onclick="loadAllData()">🔄 Yenile</button>
+        <button class="btn btn-outline btn-sm" onclick="doLogout()">🚪 Çıkış</button>
+      </div>
+    </header>
+
+    <!-- TABS -->
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="tab-rezervasyon">📋 Rezervasyonlar</button>
+      <button class="tab-btn" data-tab="tab-icerik">🖼️ İçerik Yönetimi</button>
+      <button class="tab-btn" data-tab="tab-eposta">✉️ E-posta</button>
+      <button class="tab-btn" data-tab="tab-site">🎨 Site Ayarları</button>
+      <button class="tab-btn" data-tab="tab-misafir">📸 Misafir Fotoğrafları</button>
+      <button class="tab-btn" data-tab="tab-ayarlar">⚙️ Ayarlar</button>
+    </div>
+
+    <!-- ===== TAB: REZERVASYON ===== -->
+    <div class="tab-content active" id="tab-rezervasyon">
+      <div class="stats-grid" id="rezStats"></div>
+      <div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="text" id="rezSearch" placeholder="🔍 İsim veya e-posta ara..." oninput="renderRezervasyonlar()" style="padding:8px 14px;border:1px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:0.85rem;flex:1;min-width:200px;">
+        <select id="rezFilter" onchange="renderRezervasyonlar()" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:0.85rem;">
+          <option value="all">Tümü</option><option value="beklemede">Beklemede</option><option value="onaylandi">Onaylandı</option><option value="iptal">İptal</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="exportCSV()">📥 CSV İndir</button>
+      </div>
+      <div class="table-wrap"><table><thead>
+        <tr><th>Tarih</th><th>Ad Soyad</th><th>E-posta</th><th>Tel</th><th>Tur Tarihi</th><th>Tip</th><th>Kişi</th><th>Durum</th><th>Mesaj</th><th>İşlem</th></tr>
+      </thead><tbody id="rezTableBody"><tr><td colspan="10" style="text-align:center;padding:32px;">🔄 Yükleniyor...</td></tr></tbody></table></div>
+    </div>
+
+    <!-- ===== TAB: İÇERİK YÖNETİMİ ===== -->
+    <div class="tab-content" id="tab-icerik">
+      <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center;">
+        <label style="font-weight:600;font-size:0.9rem;">Bölge Seç:</label>
+        <select id="icerikBolge" onchange="renderIcerikEditor()" style="padding:8px 14px;border:1px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;">
+          <option value="hamamonu">Hamamönü</option>
+          <option value="hamamarkasi">Hamamarkası</option>
+          <option value="ankara-kalesi">Ankara Kalesi</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="yeniIcerikBloğuEkle()">＋ Yeni İçerik Bloğu</button>
+        <button class="btn btn-outline btn-sm" onclick="saveAllIcerik()" style="background:var(--primary);color:white;">💾 Tümünü Kaydet</button>
+        <span style="font-size:0.78rem;color:var(--text-light);">Değişiklikler kaydedildikten sonra siteyi yenileyince görünür.</span>
+      </div>
+      <div id="icerikEditorContainer"><p style="color:var(--text-light);">Yükleniyor...</p></div>
+    </div>
+
+    <!-- ===== TAB: E-POSTA ===== -->
+    <div class="tab-content" id="tab-eposta">
+      <div class="email-composer">
+        <h4 style="font-family:'Playfair Display',serif;margin-bottom:16px;color:var(--primary);">✉️ Rezervasyon Sahibine E-posta Gönder</h4>
+        <div class="form-row">
+          <div class="form-group"><label>Alıcı (rezervasyon seç)</label><select id="emailAlici" onchange="onAliciSec()"><option value="">-- Seçiniz --</option></select></div>
+          <div class="form-group"><label>Alıcı E-posta</label><input type="email" id="emailAdres" placeholder="ornek@posta.com" readonly></div>
+        </div>
+        <div class="form-group"><label>Konu</label><input type="text" id="emailKonu" value="ADAM Gezi — Tur Rezervasyonunuz Hakkında"></div>
+        <div class="form-group"><label>Mesaj</label><textarea id="emailMesaj" rows="6" style="width:100%;">Merhaba {ad_soyad},
+
+{mesaj}
+
+Saygılarımızla,
+ADAM Gezi Ekibi
+📍 ADAM Vakfı, Hacettepe Mh. Tanış Sk. No:2/A, Hamamönü Altındağ/Ankara
+📞 0-312 324 64 84</textarea></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" onclick="sendEmail()">📤 Gönder</button>
+          <button class="btn btn-outline" onclick="emailSablon('onay')" style="background:var(--success);color:white;">📋 Onay Şablonu</button>
+          <button class="btn btn-outline" onclick="emailSablon('iptal')" style="background:var(--error);color:white;">📋 İptal Şablonu</button>
+          <button class="btn btn-outline" onclick="emailSablon('davet')">🎫 Davet Şablonu</button>
+        </div>
+        <p style="font-size:0.75rem;color:var(--text-light);margin-top:12px;">
+          ⚠️ E-posta göndermek için EmailJS ayarlarını "Ayarlar" sekmesinden yapılandırın.
+          EmailJS ücretsizdir (ayda 200 e-posta). <a href="https://www.emailjs.com" target="_blank">emailjs.com</a>'da hesap oluşturun.
+        </p>
+      </div>
+    </div>
+
+    <!-- ===== TAB: SİTE AYARLARI ===== -->
+    <div class="tab-content" id="tab-site">
+      <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
+        <button class="btn btn-sm" onclick="siteAltTab='hero';renderSiteAyarlari()" id="siteTabHero" style="background:var(--primary);color:white;">🏙️ Hero</button>
+        <button class="btn btn-sm" onclick="siteAltTab='kesfet';renderSiteAyarlari()" id="siteTabKesfet">🃏 Keşfet Kartları</button>
+        <button class="btn btn-sm" onclick="siteAltTab='galeri';renderSiteAyarlari()" id="siteTabGaleri">🖼️ Galeri</button>
+        <button class="btn btn-primary btn-sm" onclick="saveSiteAyarlari()" style="margin-left:auto;">💾 Site Ayarlarını Kaydet</button>
+      </div>
+      <div id="siteEditorContainer"><p style="color:var(--text-light);">Yükleniyor...</p></div>
+    </div>
+
+    <!-- ===== TAB: MİSAFİR FOTOĞRAFI ===== -->
+    <div class="tab-content" id="tab-misafir">
+      <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-primary btn-sm" onclick="yeniMisafirFotograf()">＋ Yeni Fotoğraf Ekle</button>
+        <button class="btn btn-outline btn-sm" onclick="saveMisafirFotograflar()" style="background:var(--primary);color:white;">💾 Kaydet</button>
+        <span style="font-size:0.78rem;color:var(--text-light);">
+          Misafirler 📧 <code>adamvakfi@gmail.com</code> adresine fotoğraf gönderir. Admin buradan yayına alır.
+        </span>
+      </div>
+      <div id="misafirEditorContainer"><p style="color:var(--text-light);">Yükleniyor...</p></div>
+    </div>
+
+    <!-- ===== TAB: AYARLAR ===== -->
+    <div class="tab-content" id="tab-ayarlar">
+      <div class="content-card">
+        <h4>🔑 Admin Şifresi</h4>
+        <div class="form-row">
+          <div class="form-group"><label>Mevcut Şifre</label><input type="password" id="ayarMevcutSifre"></div>
+          <div class="form-group"><label>Yeni Şifre</label><input type="password" id="ayarYeniSifre"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="changePassword()">Şifreyi Değiştir</button>
+      </div>
+
+      <div class="content-card" style="margin-top:16px;">
+        <h4>📧 EmailJS Ayarları</h4>
+        <p style="font-size:0.82rem;color:var(--text-light);margin-bottom:12px;">
+          <a href="https://www.emailjs.com" target="_blank">EmailJS.com</a>'da ücretsiz hesap açın → Email Services → Add Service (Gmail) → Email Templates → Create Template.
+          Aşağıdaki bilgileri EmailJS dashboard'undan kopyalayın.
+        </p>
+        <div class="form-row">
+          <div class="form-group"><label>EmailJS Public Key</label><input type="text" id="emailjsPublicKey" placeholder="user_xxx..."></div>
+          <div class="form-group"><label>EmailJS Service ID</label><input type="text" id="emailjsServiceID" placeholder="service_xxx"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>EmailJS Template ID</label><input type="text" id="emailjsTemplateID" placeholder="template_xxx"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveEmailJSAyarlar()">💾 EmailJS Ayarlarını Kaydet</button>
+        <button class="btn btn-outline btn-sm" onclick="testEmail()" style="margin-left:8px;">🧪 Test E-postası Gönder</button>
+      </div>
+
+      <div class="content-card" style="margin-top:16px;">
+        <h4>🗄️ Supabase Ayarları</h4>
+        <p style="font-size:0.82rem;color:var(--text-light);margin-bottom:12px;">Supabase bağlantısı kurulduğunda veriler bulutta saklanır. Boş bırakılırsa tarayıcı hafızası (localStorage) kullanılır.</p>
+        <div class="form-row">
+          <div class="form-group"><label>Supabase URL</label><input type="text" id="supabaseUrl" placeholder="https://xxx.supabase.co"></div>
+          <div class="form-group"><label>Supabase Anon Key</label><input type="text" id="supabaseKey" placeholder="eyJhbGci..."></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveSupabaseAyarlar()">💾 Supabase Ayarlarını Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/supabase-config.js"></script>
+  <script>
+    // ===== GLOBAL STATE =====
+    const ADMIN_SIFRE = 'adam2026gezi';
+    let tumRandevular = [];
+    let icerikData = {}; // { hamamonu: [...bloklar], hamamarkasi: [...], ankara-kalesi: [...] }
+
+    // ===== LOGIN =====
+    document.getElementById('loginPassword').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+    function doLogin() {
+      const pw = document.getElementById('loginPassword').value;
+      if (pw === ADMIN_SIFRE || pw === (localStorage.getItem('adam_admin_sifre') || ADMIN_SIFRE)) {
+        document.getElementById('loginOverlay').style.display = 'none';
+        document.getElementById('mainPanel').style.display = 'block';
+        initTabs(); loadAllData();
+      } else {
+        document.getElementById('loginError').textContent = 'Hatalı şifre.';
+      }
+    }
+
+    function doLogout() {
+      document.getElementById('mainPanel').style.display = 'none';
+      document.getElementById('loginOverlay').style.display = 'flex';
+      document.getElementById('loginPassword').value = '';
+    }
+
+    function changePassword() {
+      const yeni = document.getElementById('ayarYeniSifre').value;
+      if (!yeni) return toast('Yeni şifre girin.', 'error');
+      localStorage.setItem('adam_admin_sifre', yeni);
+      toast('✅ Şifre değiştirildi.', 'success');
+    }
+
+    // ===== TABS =====
+    function initTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(btn.dataset.tab).classList.add('active');
+          if (btn.dataset.tab === 'tab-eposta') loadEmailAlicilar();
+          if (btn.dataset.tab === 'tab-ayarlar') loadAyarlar();
+          if (btn.dataset.tab === 'tab-icerik') { loadIcerikData(); renderIcerikEditor(); }
+        });
+      });
+    }
+
+    // ===== TOAST =====
+    function toast(msg, type) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.className = 'toast toast-' + type;
+      setTimeout(() => t.classList.add('show'), 10);
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    // ===== DATA LOADING =====
+    async function loadAllData() {
+      await loadRezervasyonlar();
+      loadIcerikData();
+      renderIcerikEditor();
+    }
+
+    // ---- REZERVASYON ----
+    async function loadRezervasyonlar() {
+      if (typeof supabase !== 'undefined' && supabase) {
+        const { data, error } = await supabase.from('randevular').select('*').order('created_at', { ascending: false });
+        if (!error) { tumRandevular = data || []; }
+      }
+      if (!tumRandevular.length) {
+        tumRandevular = JSON.parse(localStorage.getItem('adam_rezervasyonlar') || '[]');
+      }
+      renderRezervasyonlar();
+      updateRezStats();
+    }
+
+    function renderRezervasyonlar() {
+      const search = (document.getElementById('rezSearch')?.value || '').toLowerCase();
+      const filter = document.getElementById('rezFilter')?.value || 'all';
+      let data = tumRandevular;
+      if (search) data = data.filter(r => (r.ad_soyad||'').toLowerCase().includes(search) || (r.eposta||'').toLowerCase().includes(search));
+      if (filter !== 'all') data = data.filter(r => (r.durum || 'beklemede') === filter);
+
+      const tbody = document.getElementById('rezTableBody');
+      if (!data.length) { tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--text-light);">📋 Kayıt bulunamadı.</td></tr>'; return; }
+
+      tbody.innerHTML = data.map(r => `
+        <tr>
+          <td>${fmtDate(r.created_at)}</td>
+          <td><strong>${esc(r.ad_soyad)}</strong></td>
+          <td>${esc(r.eposta)}</td>
+          <td>${esc(r.telefon||'—')}</td>
+          <td>${fmtDate(r.tur_tarihi)}</td>
+          <td>${r.tur_tipi === 'ozel-grup' ? 'Özel Grup' : 'Standart'}</td>
+          <td>${r.kisi_sayisi}</td>
+          <td><span class="badge badge-${r.durum==='onaylandi'?'approved':r.durum==='iptal'?'cancelled':'pending'}">${r.durum==='onaylandi'?'Onaylandı':r.durum==='iptal'?'İptal':'Beklemede'}</span></td>
+          <td style="max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(r.mesaj||'')}">${esc(r.mesaj||'—')}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn-xs btn-success" onclick="updateStatus(${r.id},'onaylandi')" ${r.durum==='onaylandi'?'disabled':''}>Onayla</button>
+            <button class="btn-xs btn-danger" onclick="updateStatus(${r.id},'iptal')" ${r.durum==='iptal'?'disabled':''}>İptal</button>
+            <button class="btn-xs" style="background:var(--primary);color:white;" onclick="emailSecili('${r.id}')">✉️</button>
+            <button class="btn-xs" style="background:#999;color:white;" onclick="silRezervasyon(${r.id})">🗑️</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    async function updateStatus(id, durum) {
+      if (typeof supabase !== 'undefined' && supabase) {
+        await supabase.from('randevular').update({ durum }).eq('id', id);
+      }
+      const idx = tumRandevular.findIndex(r => r.id === id);
+      if (idx >= 0) { tumRandevular[idx].durum = durum; saveRezLocal(); }
+      renderRezervasyonlar(); updateRezStats(); toast('Durum güncellendi.', 'success');
+    }
+
+    async function silRezervasyon(id) {
+      if (!confirm('Bu rezervasyonu silmek istediğinize emin misiniz?')) return;
+      if (typeof supabase !== 'undefined' && supabase) { await supabase.from('randevular').delete().eq('id', id); }
+      tumRandevular = tumRandevular.filter(r => r.id !== id);
+      saveRezLocal(); renderRezervasyonlar(); updateRezStats(); toast('Silindi.', 'success');
+    }
+
+    function updateRezStats() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('rezStats').innerHTML = [
+        { num: tumRandevular.length, lbl: 'Toplam' },
+        { num: tumRandevular.filter(r => !r.durum||r.durum==='beklemede').length, lbl: 'Beklemede' },
+        { num: tumRandevular.filter(r => r.durum==='onaylandi').length, lbl: 'Onaylanan' },
+        { num: tumRandevular.filter(r => r.tur_tarihi >= today && r.durum !== 'iptal').length, lbl: 'Yaklaşan Tur' }
+      ].map(s => `<div class="stat-card"><div class="num">${s.num}</div><div class="lbl">${s.lbl}</div></div>`).join('');
+    }
+
+    function saveRezLocal() { localStorage.setItem('adam_rezervasyonlar', JSON.stringify(tumRandevular)); }
+
+    function exportCSV() {
+      if (!tumRandevular.length) return toast('Veri yok.', 'error');
+      const h = ['ID','Ad Soyad','E-posta','Telefon','Tur Tarihi','Tur Tipi','Kişi','Durum','Mesaj','Kayıt'];
+      const rows = tumRandevular.map(r => [r.id,r.ad_soyad,r.eposta,r.telefon||'',r.tur_tarihi,r.tur_tipi==='ozel-grup'?'Özel Grup':'Standart',r.kisi_sayisi,r.durum||'beklemede',r.mesaj||'',fmtDate(r.created_at)]);
+      const csv = '﻿' + [h,...rows].map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const b = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`adamgezi-${new Date().toISOString().split('T')[0]}.csv`; a.click();
+      toast('CSV indirildi.', 'success');
+    }
+
+    // ---- İÇERİK YÖNETİMİ (IndexedDB + Drag&Drop) ----
+    const DB_NAME = 'adamgezi_db'; const DB_VER = 1;
+    let db = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (db) return resolve(db);
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = e => { e.target.result.createObjectStore('gorseller', { keyPath: 'id' }); };
+        req.onsuccess = e => { db = e.target.result; resolve(db); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function gorselKaydet(id, base64Data) {
+      const d = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = d.transaction('gorseller', 'readwrite');
+        tx.objectStore('gorseller').put({ id, data: base64Data, time: Date.now() });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function gorselOku(id) {
+      const d = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = d.transaction('gorseller', 'readonly');
+        const req = tx.objectStore('gorseller').get(id);
+        req.onsuccess = () => resolve(req.result?.data || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function loadIcerikData() { /* eskisi gibi, değişiklik yok */
+      const varsayilan = {
+        'hamamonu': [
+          { tip:'baslik', icerik:'Ankara\'nın Kalbinde Bir Zaman Yolculuğu' },
+          { tip:'metin', icerik:'Hamamönü, Ankara\'nın Altındağ ilçesinde yer alan, 19. yüzyıl Osmanlı sivil mimarisinin en güzel örneklerini barındıran tarihi bir mahalledir. Adını, bölgede bulunan ve 15. yüzyılda inşa edilen Karacabey Hamamı\'ndan alır.' },
+          { tip:'gorsel', gorsel_url:'', gorsel_id:'', aciklama:'Hamamönü sokakları — buraya görsel sürükleyin veya URL yapıştırın', genis:true },
+          { tip:'baslik', icerik:'İstiklal Marşı\'nın Yazıldığı Yer' },
+          { tip:'metin', icerik:'Hamamönü\'nün en önemli tarihi noktalarından biri, Mehmet Akif Ersoy\'un İstiklal Marşı\'nı kaleme aldığı evdir. Kurtuluş Savaşı yıllarında Ankara\'da milletvekili olarak bulunan Mehmet Akif, Tacettin Dergâhı\'na ait bu mütevazı odada İstiklal Marşı\'nı yazmıştır.' },
+          { tip:'gorsel', gorsel_url:'', gorsel_id:'', aciklama:'Mehmet Akif Ersoy Evi — İstiklal Marşı\'nın yazıldığı oda', genis:false },
+          { tip:'gorsel', gorsel_url:'', gorsel_id:'', aciklama:'Tacettin Sultan Camii ve Dergâhı — 15. yüzyıl', genis:false },
+        ],
+        'hamamarkasi': [
+          { tip:'baslik', icerik:'Saklı Kalmış Bir Tarih Hazinesi' },
+          { tip:'metin', icerik:'Hamamarkası, Ankara\'nın Altındağ ilçesinde, Hamamönü\'nün hemen arkasında konumlanan ve 19. yüzyıl Osmanlı konut dokusunu büyük ölçüde koruyan tarihi bir yerleşim alanıdır. Hamamönü ile birlikte kentin en eski çekirdek bölgesini oluşturur.' },
+          { tip:'gorsel', gorsel_url:'', gorsel_id:'', aciklama:'Hamamarkası geleneksel Ankara evleri — buraya görsel sürükleyin', genis:true },
+          { tip:'gorsel', gorsel_url:'', gorsel_id:'', aciklama:'Cumbalı geleneksel Ankara evi — ahşap işçiliği detayları', genis:false },
+        ],
+        'ankara-kalesi': [
+          { tip:'baslik', icerik:'İki Bin Yıllık Bir Tanık' },
+          { tip:'metin', icerik:'Ankara Kalesi, şehrin en yüksek noktalarından birinde, tüm Ankara\'ya hâkim bir tepede yükselir. Tarihi MÖ 2. yüzyıla kadar uzanan kale; Galatlar, Romalılar, Bizanslılar, Selçuklular ve Osmanlılar olmak üzere pek çok medeniyete ev sahipliği yapmıştır.' },
+          { tip:'gorsel', gorsel_url:'https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_Castle_Panorama_Alaeddin_Mosque_City_View_2026.jpg?width=1200', gorsel_id:'', aciklama:'Ankara Kalesi panoramik görünümü', genis:true },
+          { tip:'baslik', icerik:'Anadolu Medeniyetleri Müzesi' },
+          { tip:'metin', icerik:'Ankara Kalesi\'nin güneydoğu dış duvarının hemen bitişiğinde yer alan Anadolu Medeniyetleri Müzesi, 1997 yılında "Avrupa\'da Yılın Müzesi" seçilmiştir. İki tarihi Osmanlı yapısından oluşur: Mahmut Paşa Bedesteni (1464-1471) ve Kurşunlu Han (15. yy).' },
+          { tip:'gorsel', gorsel_url:'https://commons.wikimedia.org/wiki/Special:FilePath/Anadolu_Medeniyetleri_Müzesi_Güneş_Kursu.jpg?width=800', gorsel_id:'', aciklama:'Anadolu Medeniyetleri Müzesi', genis:false },
+          { tip:'gorsel', gorsel_url:'https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_Kalesi_surları.jpg?width=800', gorsel_id:'', aciklama:'Kale surlarının detaylı taş işçiliği', genis:false },
+        ]
+      };
+      ['hamamonu','hamamarkasi','ankara-kalesi'].forEach(slug => {
+        const key = 'adam_icerik_' + slug;
+        const saved = localStorage.getItem(key);
+        icerikData[slug] = saved ? JSON.parse(saved) : (varsayilan[slug] || []);
+      });
+    }
+
+    function renderIcerikEditor() {
+      const slug = document.getElementById('icerikBolge').value;
+      const bloklar = icerikData[slug] || [];
+      const container = document.getElementById('icerikEditorContainer');
+
+      container.innerHTML = bloklar.map((blok, i) => `
+        <div class="content-card" style="position:relative;" data-blok="${i}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:0.75rem;color:var(--text-light);font-weight:600;">Blok #${i+1} — ${blok.tip==='baslik'?'📝 Başlık':blok.tip==='metin'?'📄 Metin':'🖼️ Görsel'}</span>
+            <div>
+              <button class="btn-xs" onclick="moveIcerik(${i},-1)">⬆️</button>
+              <button class="btn-xs" onclick="moveIcerik(${i},1)">⬇️</button>
+              <button class="btn-xs btn-danger" onclick="deleteIcerik(${i})">🗑️</button>
+            </div>
+          </div>
+          ${blok.tip === 'gorsel' ? `
+            <!-- SÜRÜKLE-BIRAK ALANI -->
+            <div class="drop-zone" id="dropZone${i}"
+                 ondragover="event.preventDefault();this.classList.add('drag-over')"
+                 ondragleave="this.classList.remove('drag-over')"
+                 ondrop="handleDrop(event,${i})"
+                 onclick="this.querySelector('input').click()">
+              <span class="dz-icon">📁</span>
+              <span>JPEG/PNG görseli buraya sürükleyin<br><small>veya tıklayıp dosya seçin</small></span>
+              <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handleFilePick(this,${i})" style="display:none;">
+            </div>
+            <!-- ÖNİZLEME -->
+            <div id="preview${i}" style="${(blok.gorsel_url||blok.gorsel_id) ? '' : 'display:none;'}margin-bottom:8px;">
+              <img id="previewImg${i}" class="image-preview" style="display:block;max-height:220px;" src="${blok.gorsel_url || ''}" alt="Önizleme" onerror="this.style.display='none'">
+              <button class="btn-xs btn-danger" style="margin-top:4px;" onclick="temizleGorsel(${i})">🗑️ Görseli Kaldır</button>
+            </div>
+            <!-- URL GİRİŞİ (opsiyonel) -->
+            <div class="form-row">
+              <div class="form-group"><label>🌐 veya Görsel URL'si Yapıştır</label><input type="text" value="${esc(blok.gorsel_url||'')}" onchange="updateIcerikBlok(${i},'gorsel_url',this.value);gorselPreview(${i})" placeholder="https://resim.linki/buraya.jpg"></div>
+              <div class="form-group"><label>Geniş göster</label><select onchange="updateIcerikBlok(${i},'genis',this.value==='true')"><option value="false" ${!blok.genis?'selected':''}>Normal</option><option value="true" ${blok.genis?'selected':''}>Geniş (tam satır)</option></select></div>
+            </div>
+            <div class="form-group"><label>📝 Açıklama (kopyala-yapıştır ile ekleyin)</label><input type="text" value="${esc(blok.aciklama||'')}" onchange="updateIcerikBlok(${i},'aciklama',this.value)" placeholder="Görsel altı açıklama metni..."></div>
+          ` : `
+            <div class="form-group"><label>${blok.tip==='baslik'?'📝 Başlık':'📄 Metin'} (kopyala-yapıştır ile ekleyin)</label>
+            ${blok.tip==='baslik'
+              ? `<input type="text" value="${esc(blok.icerik||'')}" onchange="updateIcerikBlok(${i},'icerik',this.value)" placeholder="Başlık metnini buraya yapıştırın...">`
+              : `<textarea rows="4" onchange="updateIcerikBlok(${i},'icerik',this.value)" placeholder="Açıklama metnini buraya yapıştırın...">${esc(blok.icerik||'')}</textarea>`}
+            </div>
+          `}
+        </div>
+      `).join('') + `<p style="text-align:center;color:var(--text-light);font-size:0.82rem;margin-top:8px;">${bloklar.length} blok • ⬆️⬇️ sırala • 🗑️ sil • 💾 Kaydet\'e basmayı unutmayın</p>`;
+
+      // Kayıtlı IndexedDB görsellerini yükle
+      bloklar.forEach((blok, i) => {
+        if (blok.gorsel_id) loadPreviewFromDB(blok.gorsel_id, i);
+        if (blok.gorsel_url) gorselPreview(i);
+      });
+    }
+
+    // === DRAG & DROP İŞLEMLERİ ===
+    async function handleDrop(e, index) {
+      e.preventDefault();
+      e.target.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) await processImageFile(file, index);
+    }
+
+    async function handleFilePick(input, index) {
+      const file = input.files[0];
+      if (file) await processImageFile(file, index);
+    }
+
+    async function processImageFile(file, index) {
+      if (file.size > 8 * 1024 * 1024) { toast('⚠️ Dosya 8MB\'dan küçük olmalı.', 'error'); return; }
+      const reader = new FileReader();
+      reader.onload = async function() {
+        const base64 = reader.result; // data:image/jpeg;base64,...
+        const gorselId = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+        await gorselKaydet(gorselId, base64);
+        const slug = document.getElementById('icerikBolge').value;
+        icerikData[slug][index].gorsel_id = gorselId;
+        icerikData[slug][index].gorsel_url = ''; // URL'i temizle, yerel dosya öncelikli
+        showPreview(index, base64);
+        toast('✅ Görsel yüklendi! 💾 Tümünü Kaydet\'e basın.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function loadPreviewFromDB(gorselId, index) {
+      const data = await gorselOku(gorselId);
+      if (data) showPreview(index, data);
+    }
+
+    function showPreview(index, src) {
+      const previewDiv = document.getElementById('preview' + index);
+      const previewImg = document.getElementById('previewImg' + index);
+      if (previewDiv) previewDiv.style.display = 'block';
+      if (previewImg) { previewImg.src = src; previewImg.style.display = 'block'; }
+    }
+
+    function gorselPreview(index) {
+      const slug = document.getElementById('icerikBolge').value;
+      const url = icerikData[slug][index]?.gorsel_url;
+      if (url) showPreview(index, url);
+    }
+
+    async function temizleGorsel(index) {
+      const slug = document.getElementById('icerikBolge').value;
+      const blok = icerikData[slug][index];
+      if (blok.gorsel_id) {
+        const d = await openDB();
+        d.transaction('gorseller','readwrite').objectStore('gorseller').delete(blok.gorsel_id);
+      }
+      blok.gorsel_id = '';
+      blok.gorsel_url = '';
+      const previewDiv = document.getElementById('preview' + index);
+      if (previewDiv) previewDiv.style.display = 'none';
+      document.getElementById('previewImg' + index).src = '';
+      toast('Görsel kaldırıldı.', 'success');
+    }
+
+    // === BLOK İŞLEMLERİ (değişmedi) ===
+    function updateIcerikBlok(index, field, value) {
+      const slug = document.getElementById('icerikBolge').value;
+      icerikData[slug][index][field] = value;
+    }
+
+    function moveIcerik(index, dir) {
+      const slug = document.getElementById('icerikBolge').value;
+      const arr = icerikData[slug];
+      const newIdx = index + dir;
+      if (newIdx < 0 || newIdx >= arr.length) return;
+      [arr[index], arr[newIdx]] = [arr[newIdx], arr[index]];
+      renderIcerikEditor();
+    }
+
+    function deleteIcerik(index) {
+      if (!confirm('Bu bloğu silmek istediğinize emin misiniz?')) return;
+      const slug = document.getElementById('icerikBolge').value;
+      const blok = icerikData[slug][index];
+      if (blok.gorsel_id) {
+        openDB().then(d => d.transaction('gorseller','readwrite').objectStore('gorseller').delete(blok.gorsel_id));
+      }
+      icerikData[slug].splice(index, 1);
+      renderIcerikEditor();
+    }
+
+    function yeniIcerikBloğuEkle() {
+      const tip = prompt('Blok tipi? (baslik / metin / gorsel)', 'gorsel');
+      if (!tip || !['baslik','metin','gorsel'].includes(tip)) return;
+      const slug = document.getElementById('icerikBolge').value;
+      const yeni = tip === 'gorsel' ? { tip:'gorsel', gorsel_url:'', gorsel_id:'', aciklama:'Yeni görsel', genis:false } : { tip, icerik: tip==='baslik'?'Yeni Başlık':'Yeni metin...' };
+      icerikData[slug].push(yeni);
+      renderIcerikEditor();
+    }
+
+    function saveAllIcerik() {
+      ['hamamonu','hamamarkasi','ankara-kalesi'].forEach(slug => {
+        // IndexedDB id'lerini koru, URL'leri de koru
+        localStorage.setItem('adam_icerik_' + slug, JSON.stringify(icerikData[slug] || []));
+      });
+      toast('✅ Tüm içerik kaydedildi! Değişiklikler sitede görünecek.', 'success');
+    }
+
+    // ---- SİTE AYARLARI (Hero, Kartlar, Galeri) ----
+    let siteAltTab = 'hero';
+    let siteData = {};
+
+    function loadSiteData() {
+      const saved = localStorage.getItem('adam_site_ayarlari');
+      siteData = saved ? JSON.parse(saved) : getDefaultSiteData();
+    }
+
+    function getDefaultSiteData() {
+      return {
+        hero: {
+          gorsel_url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Vista_de_Ankara,_Turquía,_2024-10-02,_DD_26-28_HDR.jpg?width=2560',
+          baslik_tr: "Ankara'nın<br>Ruhunu Keşfedin",
+          baslik_en: 'Discover the<br>Soul of Ankara',
+          alt_baslik_tr: "Hamamönü, Hamamarkası ve Ankara Kalesi'nin asırlık sokaklarında,<br>ADAM Vakfı'nın bilgi derinliğiyle tarihe dokunun.",
+          alt_baslik_en: 'Walk through centuries-old streets of Hamamönü, Hamamarkası and Ankara Castle,<br>guided by the intellectual depth of ADAM Foundation.'
+        },
+        kesfet: {
+          hamamonu: { gorsel_url:'https://upload.wikimedia.org/wikipedia/commons/e/e6/Hamam%C3%B6n%C3%BC.JPG', baslik:'Hamamönü', aciklama_tr:'Osmanlı\'dan günümüze uzanan restore edilmiş konakları, Arnavut kaldırımlı sokakları, el sanatları atölyeleri ve kahvecileriyle Ankara\'nın en otantik mahallesi.', aciklama_en:'Ankara\'s most authentic neighborhood featuring restored Ottoman mansions, cobblestone streets, artisan workshops and historic coffeehouses.' },
+          hamamarkasi: { gorsel_url:'https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_Castle_Slope_Historic_Houses_Panorama_2026.jpg?width=800', baslik:'Hamamarkası', aciklama_tr:'Hamamönü\'nün hemen ardında, restorasyonla yeniden hayat bulan tarihi yapıları, geleneksel Ankara evleri ve kültür-sanat mekânlarıyla keşfedilmeyi bekleyen saklı hazine.', aciklama_en:'A hidden gem of restored historic buildings and traditional Ankara houses waiting to be discovered.' },
+          'ankara-kalesi': { gorsel_url:'https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_Kalesi_surları.jpg?width=800', baslik:'Ankara Kalesi', aciklama_tr:'MÖ 2. yüzyıldan bugüne uzanan surları, Anadolu Medeniyetleri Müzesi, panoramik Ankara manzarası ve kale içindeki otantik yaşamıyla şehrin tacı.', aciklama_en:'The crown of the city with ramparts dating back to the 2nd century BC, the Museum of Anatolian Civilizations and panoramic views.' }
+        },
+        galeri: [
+          { gorsel_url:'https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_Castle_Panorama_Alaeddin_Mosque_City_View_2026.jpg?width=1200', aciklama:'Ankara Kalesi & Şehir Manzarası', genis:true },
+          { gorsel_url:'https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_Kalesi_surları.jpg?width=800', aciklama:'Kale Surları — Taş İşçiliği', genis:false },
+          { gorsel_url:'https://commons.wikimedia.org/wiki/Special:FilePath/HittiteBasRelief2Detail_AnkaraMuseumAnatolianCivilization.JPG?width=800', aciklama:'Hitit Rölyefi — Anadolu Medeniyetleri Müzesi', genis:false, tall:true },
+          { gorsel_url:'https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_Castle_Slope_Historic_Houses_Panorama_2026.jpg?width=800', aciklama:'Tarihi Ankara Evleri', genis:false },
+          { gorsel_url:'https://commons.wikimedia.org/wiki/Special:FilePath/View_from_Ankara_Castle.jpg?width=1200', aciklama:'Kaleden Ankara Manzarası', genis:true },
+          { gorsel_url:'https://commons.wikimedia.org/wiki/Special:FilePath/Anadolu_Medeniyetleri_Müzesi_Güneş_Kursu.jpg?width=800', aciklama:'Hitit Güneş Kursu — Müze', genis:false },
+          { gorsel_url:'https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_castle_walls_in_1993_01.jpg?width=800', aciklama:'Kale Surları — 1993 (Restorasyon Öncesi)', genis:false },
+          { gorsel_url:'https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_castle_walls_in_1993_02.jpg?width=800', aciklama:'Kaleiçi — 1993 (Eski Hali)', genis:false, tall:true }
+        ]
+      };
+    }
+
+    function renderSiteAyarlari() {
+      // Alt tab butonlarını güncelle
+      ['hero','kesfet','galeri'].forEach(t => {
+        const btn = document.getElementById('siteTab'+t.charAt(0).toUpperCase()+t.slice(1));
+        if (btn) btn.style.background = siteAltTab===t ? 'var(--primary)' : '';
+        if (btn) btn.style.color = siteAltTab===t ? 'white' : '';
+      });
+
+      const container = document.getElementById('siteEditorContainer');
+      let html = '';
+
+      if (siteAltTab === 'hero') {
+        const h = siteData.hero;
+        html = `
+        <div class="content-card"><h4>🏙️ Hero — Arka Plan Görseli</h4>
+          <div class="drop-zone" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleSiteDrop(event,'hero','gorsel_url')" onclick="this.querySelector('input').click()">
+            <span class="dz-icon">📁</span><span>JPEG sürükleyin veya tıklayın</span>
+            <input type="file" accept="image/*" onchange="handleSitePick(this,'hero','gorsel_url')" style="display:none;">
+          </div>
+          <div class="form-group" style="margin-top:8px;"><label>veya Görsel URL'si</label><input type="text" value="${esc(h.gorsel_url||'')}" onchange="siteData.hero.gorsel_url=this.value;renderSiteAyarlari()"></div>
+          ${h.gorsel_url ? `<img src="${h.gorsel_url}" style="max-width:100%;max-height:180px;border-radius:8px;margin-top:8px;" onerror="this.style.display='none'" alt="Hero önizleme">` : ''}
+        </div>
+        <div class="content-card"><h4>📝 Hero — Başlık</h4>
+          <div class="form-row">
+            <div class="form-group"><label>Türkçe</label><input type="text" value="${esc(h.baslik_tr||'')}" onchange="siteData.hero.baslik_tr=this.value"></div>
+            <div class="form-group"><label>İngilizce</label><input type="text" value="${esc(h.baslik_en||'')}" onchange="siteData.hero.baslik_en=this.value"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Alt Başlık Türkçe</label><textarea rows="2" onchange="siteData.hero.alt_baslik_tr=this.value">${esc(h.alt_baslik_tr||'')}</textarea></div>
+            <div class="form-group"><label>Alt Başlık İngilizce</label><textarea rows="2" onchange="siteData.hero.alt_baslik_en=this.value">${esc(h.alt_baslik_en||'')}</textarea></div>
+          </div>
+        </div>`;
+      }
+
+      else if (siteAltTab === 'kesfet') {
+        Object.keys(siteData.kesfet).forEach(slug => {
+          const k = siteData.kesfet[slug];
+          html += `
+          <div class="content-card"><h4>🃏 ${k.baslik} Kartı</h4>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;">
+              <div style="flex-shrink:0;width:200px;">
+                <div class="drop-zone" style="padding:16px;" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleSiteDrop(event,'kesfet','${slug}','gorsel_url')" onclick="this.querySelector('input').click()">
+                  <span>📁 Sürükle</span>
+                  <input type="file" accept="image/*" onchange="handleSitePick(this,'kesfet','${slug}','gorsel_url')" style="display:none;">
+                </div>
+                <div class="form-group"><label>URL</label><input type="text" value="${esc(k.gorsel_url||'')}" onchange="siteData.kesfet['${slug}'].gorsel_url=this.value;renderSiteAyarlari()"></div>
+                ${k.gorsel_url ? `<img src="${k.gorsel_url}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;" onerror="this.style.display='none'" alt="">` : ''}
+              </div>
+              <div style="flex:1;min-width:250px;">
+                <div class="form-group"><label>Başlık</label><input type="text" value="${esc(k.baslik||'')}" onchange="siteData.kesfet['${slug}'].baslik=this.value"></div>
+                <div class="form-group"><label>Açıklama TR</label><textarea rows="3" onchange="siteData.kesfet['${slug}'].aciklama_tr=this.value">${esc(k.aciklama_tr||'')}</textarea></div>
+                <div class="form-group"><label>Açıklama EN</label><textarea rows="3" onchange="siteData.kesfet['${slug}'].aciklama_en=this.value">${esc(k.aciklama_en||'')}</textarea></div>
+              </div>
+            </div>
+          </div>`;
+        });
+      }
+
+      else if (siteAltTab === 'galeri') {
+        siteData.galeri.forEach((g, i) => {
+          html += `
+          <div class="content-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-weight:600;">🖼️ Galeri #${i+1} — ${g.genis?'Geniş':g.tall?'Uzun':'Kare'}</span>
+              <div>
+                <button class="btn-xs" onclick="moveGaleriItem(${i},-1)">⬆️</button>
+                <button class="btn-xs" onclick="moveGaleriItem(${i},1)">⬇️</button>
+                <button class="btn-xs btn-danger" onclick="siteData.galeri.splice(${i},1);renderSiteAyarlari()">🗑️</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <div style="flex-shrink:0;width:180px;">
+                <div class="drop-zone" style="padding:14px;" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleSiteDrop(event,'galeri',${i},'gorsel_url')" onclick="this.querySelector('input').click()">
+                  <span>📁 Sürükle</span>
+                  <input type="file" accept="image/*" onchange="handleSitePick(this,'galeri',${i},'gorsel_url')" style="display:none;">
+                </div>
+                ${g.gorsel_url ? `<img src="${g.gorsel_url}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;margin-top:4px;" onerror="this.style.display='none'" alt="">` : ''}
+              </div>
+              <div style="flex:1;min-width:200px;">
+                <div class="form-group"><label>Görsel URL</label><input type="text" value="${esc(g.gorsel_url||'')}" onchange="siteData.galeri[${i}].gorsel_url=this.value;renderSiteAyarlari()"></div>
+                <div class="form-group"><label>Açıklama</label><input type="text" value="${esc(g.aciklama||'')}" onchange="siteData.galeri[${i}].aciklama=this.value"></div>
+                <div class="form-row">
+                  <div class="form-group"><label>Geniş</label><select onchange="siteData.galeri[${i}].genis=this.value==='true';siteData.galeri[${i}].tall=false;renderSiteAyarlari()"><option value="false" ${!g.genis?'selected':''}>Hayır</option><option value="true" ${g.genis?'selected':''}>Evet</option></select></div>
+                  <div class="form-group"><label>Uzun</label><select onchange="siteData.galeri[${i}].tall=this.value==='true';siteData.galeri[${i}].genis=false;renderSiteAyarlari()"><option value="false" ${!g.tall?'selected':''}>Hayır</option><option value="true" ${g.tall?'selected':''}>Evet</option></select></div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+        });
+        html += `<button class="btn btn-primary btn-sm" onclick="siteData.galeri.push({gorsel_url:'',aciklama:'Yeni görsel',genis:false,tall:false});renderSiteAyarlari()">＋ Galeriye Görsel Ekle</button>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function moveGaleriItem(i, dir) {
+      const arr = siteData.galeri;
+      const j = i + dir;
+      if (j<0 || j>=arr.length) return;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      renderSiteAyarlari();
+    }
+
+    async function handleSiteDrop(e, section, key, field) {
+      e.preventDefault(); e.target.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = function() {
+          if (section === 'galeri') siteData.galeri[key][field] = reader.result;
+          else if (section === 'kesfet') siteData.kesfet[key][field] = reader.result;
+          else siteData[section][field] = reader.result;
+          renderSiteAyarlari();
+          toast('✅ Görsel yüklendi! Kaydet\'e basın.', 'success');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    async function handleSitePick(input, section, key, field) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        if (section === 'galeri') siteData.galeri[key][field] = reader.result;
+        else if (section === 'kesfet') siteData.kesfet[key][field] = reader.result;
+        else siteData[section][field] = reader.result;
+        renderSiteAyarlari();
+        toast('✅ Görsel yüklendi! Kaydet\'e basın.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveSiteAyarlari() {
+      localStorage.setItem('adam_site_ayarlari', JSON.stringify(siteData));
+      toast('✅ Site ayarları kaydedildi! Ana sayfayı yenileyince değişiklikler görünecek.', 'success');
+    }
+
+    // Site ayarları tab'ına tıklanınca veriyi yükle
+    const origInitTabs2 = initTabs;
+    initTabs = function() {
+      origInitTabs2();
+      const siteTabBtn = document.querySelector('[data-tab="tab-site"]');
+      if (siteTabBtn) {
+        siteTabBtn.addEventListener('click', () => {
+          loadSiteData();
+          renderSiteAyarlari();
+        });
+      }
+    };
+
+    // ---- MİSAFİR FOTOĞRAFLARI ----
+    let misafirFotograflar = [];
+
+    function loadMisafirFotograflar() {
+      misafirFotograflar = JSON.parse(localStorage.getItem('adam_misafir_fotograflar') || '[]');
+      renderMisafirEditor();
+    }
+
+    function renderMisafirEditor() {
+      const container = document.getElementById('misafirEditorContainer');
+      if (!misafirFotograflar.length) {
+        container.innerHTML = `<p style="color:var(--text-light);text-align:center;padding:40px;">📷 Henüz misafir fotoğrafı yok.<br>＋ Yeni Fotoğraf Ekle butonuyla manuel ekleyin.</p>`;
+        return;
+      }
+      container.innerHTML = misafirFotograflar.map((f, i) => `
+        <div class="content-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-weight:600;font-size:0.9rem;">📸 ${f.ad_soyad || 'İsimsiz'} — ${f.yayinda !== false ? '🟢 Yayında' : '🔴 Yayında değil'}</span>
+            <div>
+              <button class="btn-xs ${f.yayinda !== false ? 'btn-danger' : 'btn-success'}" onclick="toggleMisafirFoto(${i})">${f.yayinda !== false ? 'Yayından Kaldır' : 'Yayına Al'}</button>
+              <button class="btn-xs btn-danger" onclick="silMisafirFoto(${i})">🗑️</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;">
+            <div id="mfPreview${i}" style="flex-shrink:0;width:200px;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--bg);">
+              ${f.gorsel_url || f.gorsel_data
+                ? `<img src="${f.gorsel_url||f.gorsel_data}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'" alt="Önizleme">`
+                : '🖼️'}
+            </div>
+            <div style="flex:1;min-width:250px;">
+              <div class="form-group"><label>Ad Soyad (boş bırakılırsa isimsiz)</label><input type="text" value="${esc(f.ad_soyad||'')}" onchange="misafirFotograflar[${i}].ad_soyad=this.value" placeholder="İsimsiz Gezgin"></div>
+              <div class="form-group"><label>Fotoğraf Açıklaması</label><input type="text" value="${esc(f.aciklama||'')}" onchange="misafirFotograflar[${i}].aciklama=this.value" placeholder="Kısa açıklama..."></div>
+              <div class="form-group"><label>Görsel — Sürükle-Bırak veya URL Yapıştır</label>
+                <div class="drop-zone" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleMisafirDrop(event,${i})" onclick="this.querySelector('input').click()">
+                  <span>📁 JPEG/PNG sürükleyin veya tıklayın</span>
+                  <input type="file" accept="image/*" onchange="handleMisafirPick(this,${i})" style="display:none;">
+                </div>
+              </div>
+              <div class="form-group"><label>veya Görsel URL'si</label><input type="text" value="${esc(f.gorsel_url||'')}" onchange="misafirFotograflar[${i}].gorsel_url=this.value;updateMfPreview(${i})" placeholder="https://..."></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function yeniMisafirFotograf() {
+      misafirFotograflar.push({ ad_soyad:'', aciklama:'', gorsel_url:'', gorsel_data:'', yayinda:true, tarih:new Date().toISOString() });
+      renderMisafirEditor();
+    }
+
+    function toggleMisafirFoto(index) {
+      misafirFotograflar[index].yayinda = !(misafirFotograflar[index].yayinda !== false);
+      renderMisafirEditor();
+    }
+
+    function silMisafirFoto(index) {
+      if (!confirm('Bu fotoğrafı silmek istediğinize emin misiniz?')) return;
+      misafirFotograflar.splice(index, 1);
+      renderMisafirEditor();
+    }
+
+    async function handleMisafirDrop(e, index) {
+      e.preventDefault(); e.target.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) await processMisafirFile(file, index);
+    }
+
+    async function handleMisafirPick(input, index) {
+      const file = input.files[0];
+      if (file) await processMisafirFile(file, index);
+    }
+
+    function processMisafirFile(file, index) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = function() {
+          misafirFotograflar[index].gorsel_data = reader.result;
+          misafirFotograflar[index].gorsel_url = '';
+          updateMfPreview(index);
+          toast('✅ Fotoğraf eklendi! 💾 Kaydet\'e basın.', 'success');
+          resolve();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateMfPreview(index) {
+      const prev = document.getElementById('mfPreview' + index);
+      if (!prev) return;
+      const src = misafirFotograflar[index].gorsel_url || misafirFotograflar[index].gorsel_data;
+      if (src) {
+        prev.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'" alt="Önizleme">`;
+      }
+    }
+
+    function saveMisafirFotograflar() {
+      localStorage.setItem('adam_misafir_fotograflar', JSON.stringify(misafirFotograflar));
+      toast('✅ Misafir fotoğrafları kaydedildi! Sitede görünecek.', 'success');
+    }
+
+    // Tab açılınca yükle
+    const origInitTabs = initTabs;
+    initTabs = function() {
+      origInitTabs();
+      document.querySelector('[data-tab="tab-misafir"]').addEventListener('click', () => {
+        if (!misafirFotograflar.length) loadMisafirFotograflar();
+        else renderMisafirEditor();
+      });
+    };
+
+    // ---- E-POSTA ----
+    function loadEmailAlicilar() {
+      const sel = document.getElementById('emailAlici');
+      sel.innerHTML = '<option value="">-- Seçiniz --</option>' + tumRandevular.map(r =>
+        `<option value="${r.id}" data-email="${esc(r.eposta)}" data-ad="${esc(r.ad_soyad)}">${esc(r.ad_soyad)} — ${esc(r.eposta)} (${fmtDate(r.tur_tarihi)})</option>`
+      ).join('');
+    }
+
+    function onAliciSec() {
+      const sel = document.getElementById('emailAlici');
+      const opt = sel.selectedOptions[0];
+      document.getElementById('emailAdres').value = opt?.dataset?.email || '';
+      const konu = document.getElementById('emailKonu');
+      konu.value = `ADAM Gezi — ${opt?.dataset?.ad || 'Misafir'}, Tur Rezervasyonunuz Hakkında`;
+    }
+
+    function emailSecili(id) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelector('[data-tab="tab-eposta"]').classList.add('active');
+      document.getElementById('tab-eposta').classList.add('active');
+      loadEmailAlicilar();
+      setTimeout(() => { document.getElementById('emailAlici').value = String(id); onAliciSec(); }, 100);
+    }
+
+    function emailSablon(tip) {
+      const sel = document.getElementById('emailAlici');
+      const opt = sel.selectedOptions[0];
+      const ad = opt?.dataset?.ad || 'Misafir';
+      const tarih = opt ? fmtDate(tumRandevular.find(r=>String(r.id)===sel.value)?.tur_tarihi) : '';
+      const sablonlar = {
+        onay: `Sayın ${ad},\n\n${tarih} tarihli tur rezervasyonunuz onaylanmıştır.\n\n📍 Buluşma: ADAM Vakfı, Hacettepe Mh. Tanış Sk. No:2/A, Hamamönü Altındağ/Ankara\n⏰ Saat: 10:00\n\nYanınızda rahat yürüyüş ayakkabısı bulundurmanızı öneririz.\n\nGörüşmek üzere!`,
+        iptal: `Sayın ${ad},\n\n${tarih} tarihli tur rezervasyonunuzla ilgili maalesef olumsuz bir durum oluşmuştur. En kısa sürede sizinle iletişime geçeceğiz.\n\nAnlayışınız için teşekkür ederiz.`,
+        davet: `Sayın ${ad},\n\n${tarih} tarihli tur rezervasyonunuz için QR kodlu davet mektubunuz hazır. Web sitemizden rezervasyon sayfasına girerek davet mektubunuzu görüntüleyebilir ve yazdırabilirsiniz.\n\n📍 Buluşma: ADAM Vakfı, Hamamönü\n⏰ Saat: 10:00\n\nGörüşmek üzere!`
+      };
+      document.getElementById('emailMesaj').value = sablonlar[tip] + '\n\nSaygılarımızla,\nADAM Gezi Ekibi\n📍 Hacettepe Mh. Tanış Sk. No:2/A, Hamamönü Altındağ/Ankara\n📞 0-312 324 64 84';
+    }
+
+    async function sendEmail() {
+      const publicKey = localStorage.getItem('emailjs_public_key');
+      const serviceID = localStorage.getItem('emailjs_service_id');
+      const templateID = localStorage.getItem('emailjs_template_id');
+
+      if (!publicKey || !serviceID || !templateID) {
+        return toast('⚠️ EmailJS ayarları yapılmamış. "Ayarlar" sekmesinden yapılandırın.', 'error');
+      }
+
+      const toEmail = document.getElementById('emailAdres').value;
+      const toName = document.getElementById('emailAlici').selectedOptions[0]?.dataset?.ad || 'Misafir';
+      const konu = document.getElementById('emailKonu').value;
+      const mesaj = document.getElementById('emailMesaj').value;
+
+      if (!toEmail) return toast('⚠️ Alıcı seçin.', 'error');
+
+      try {
+        if (typeof emailjs !== 'undefined') {
+          emailjs.init(publicKey);
+          await emailjs.send(serviceID, templateID, {
+            to_email: toEmail,
+            to_name: toName,
+            subject: konu,
+            message: mesaj,
+            reply_to: 'adamvakfi@gmail.com',
+          });
+        } else {
+          // EmailJS yüklenemediyse mailto ile dene
+          window.open(`mailto:${toEmail}?subject=${encodeURIComponent(konu)}&body=${encodeURIComponent(mesaj)}`);
+        }
+        toast('✅ E-posta gönderildi!', 'success');
+      } catch (e) {
+        console.error(e);
+        toast('❌ E-posta gönderilemedi: ' + e.message, 'error');
+      }
+    }
+
+    function testEmail() {
+      document.getElementById('emailAdres').value = prompt('Test e-postası gönderilecek adres:') || '';
+      document.getElementById('emailKonu').value = 'ADAM Gezi — Test E-postası';
+      document.getElementById('emailMesaj').value = 'Bu bir test e-postasıdır. EmailJS ayarlarınız başarıyla çalışıyor! 🎉';
+      sendEmail();
+    }
+
+    // ---- AYARLAR ----
+    function loadAyarlar() {
+      document.getElementById('emailjsPublicKey').value = localStorage.getItem('emailjs_public_key') || '';
+      document.getElementById('emailjsServiceID').value = localStorage.getItem('emailjs_service_id') || '';
+      document.getElementById('emailjsTemplateID').value = localStorage.getItem('emailjs_template_id') || '';
+      document.getElementById('supabaseUrl').value = localStorage.getItem('supabase_url') || '';
+      document.getElementById('supabaseKey').value = localStorage.getItem('supabase_key') || '';
+    }
+
+    function saveEmailJSAyarlar() {
+      localStorage.setItem('emailjs_public_key', document.getElementById('emailjsPublicKey').value);
+      localStorage.setItem('emailjs_service_id', document.getElementById('emailjsServiceID').value);
+      localStorage.setItem('emailjs_template_id', document.getElementById('emailjsTemplateID').value);
+      toast('✅ EmailJS ayarları kaydedildi.', 'success');
+    }
+
+    function saveSupabaseAyarlar() {
+      localStorage.setItem('supabase_url', document.getElementById('supabaseUrl').value);
+      localStorage.setItem('supabase_key', document.getElementById('supabaseKey').value);
+      toast('✅ Supabase ayarları kaydedildi. Sayfayı yenileyin.', 'success');
+    }
+
+    // ===== HELPERS =====
+    function fmtDate(d) { if(!d) return '—'; const p = String(d).split('T')[0].split('-'); return `${p[2]}.${p[1]}.${p[0]}`; }
+    function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  </script>
+</body>
+</html>
