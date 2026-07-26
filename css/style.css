@@ -433,6 +433,45 @@ ul {
   margin-bottom: 60px;
 }
 
+/* --- AJANS DESTEK BANNER --- */
+.hero-ajans-banner {
+  margin: 12px auto 0;
+  padding: 14px 24px;
+  background: rgba(201, 169, 110, 0.1);
+  border: 1px solid rgba(201, 169, 110, 0.3);
+  border-radius: var(--radius-md);
+  max-width: 650px;
+  text-align: center;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.ajans-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  background: rgba(201, 169, 110, 0.2);
+  color: var(--color-gold-light);
+  border-radius: 50px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.hero-ajans-banner p {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.5;
+  margin: 0;
+}
+.hero-ajans-banner strong {
+  color: var(--color-gold-light);
+}
+.hero-ajans-banner em {
+  font-style: italic;
+  color: rgba(255,255,255,0.5);
+  font-size: 0.73rem;
+}
+
 .hero-stats {
   display: flex;
   justify-content: center;
