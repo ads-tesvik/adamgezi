@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ADAM Gezi — Hamamönü, Hamamarkası ve Ankara Kalesi'nde tarih, kültür ve keşif dolu yürüyüş turları. ADAM Vakfı rehberliğinde Ankara'nın kalbini keşfedin.">
+  <title>ADAM Gezi | Ankara'nın Ruhunu Keşfedin</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- QR Code -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="#" class="nav-logo">
+        <span class="logo-icon">◆</span>
+        <span class="logo-text">ADAM <strong>GEZİ</strong></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#kesfet" data-i18n="nav.discover">Keşfet</a></li>
+        <li><a href="#turlar" data-i18n="nav.tours">Turlar</a></li>
+        <li><a href="#galeri" data-i18n="nav.gallery">Galeri</a></li>
+        <li><a href="#vakif" data-i18n="nav.foundation">ADAM Vakfı</a></li>
+        <li><a href="#rezervasyon" class="btn-nav" data-i18n="nav.reservation">Rezervasyon</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="lang-toggle" id="langToggle" title="Switch Language">
+          <span class="lang-tr active">TR</span>
+          <span class="lang-divider">|</span>
+          <span class="lang-en">EN</span>
+        </button>
+        <button class="menu-toggle" id="menuToggle" aria-label="Menü">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== HERO ========== -->
+  <section class="hero" id="hero">
+    <img class="hero-bg-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Vista_de_Ankara,_Turquía,_2024-10-02,_DD_26-28_HDR.jpg?width=2560" alt="" aria-hidden="true" onerror="this.remove()">
+    <div class="hero-bg-gradient"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content container">
+      <span class="hero-badge" data-i18n="hero.badge">ADAM Vakfı Kültür Gezileri</span>
+      <h1 class="hero-title" data-i18n="hero.title">Ankara'nın<br>Ruhunu Keşfedin</h1>
+      <p class="hero-subtitle" data-i18n="hero.subtitle">
+        Hamamönü, Hamamarkası ve Ankara Kalesi'nin asırlık sokaklarında,<br>
+        ADAM Vakfı'nın bilgi derinliğiyle tarihe dokunun.
+      </p>
+      <div class="hero-buttons">
+        <a href="#kesfet" class="btn btn-primary" data-i18n="hero.explore">Keşfetmeye Başla</a>
+        <a href="#rezervasyon" class="btn btn-outline" data-i18n="hero.book">Rehberli Tur Ayır</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-number">3</span>
+          <span class="stat-label" data-i18n="hero.stat1">Tarihi Bölge</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">15+</span>
+          <span class="stat-label" data-i18n="hero.stat2">Keşif Noktası</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">2</span>
+          <span class="stat-label" data-i18n="hero.stat3">Rehberli Tur / Hafta</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span data-i18n="hero.scroll">Aşağı Kaydır</span>
+      <div class="scroll-arrow">↓</div>
+    </div>
+  </section>
+
+  <!-- ========== NEDEN ADAM? ========== -->
+  <section class="neden-adam" id="neden-adam">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="why.tag">Farkımız</span>
+        <h2 class="section-title" data-i18n="why.title">Neden ADAM ile Keşfetmelisiniz?</h2>
+        <p class="section-desc" data-i18n="why.desc">
+          Sıradan bir turdan fazlası. ADAM Vakfı'nın akademik birikimiyle harmanlanmış,<br>
+          Ankara'nın tarihi kalbine entelektüel bir yolculuk.
+        </p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📚</div>
+          <h3 data-i18n="why.card1.title">Akademik Derinlik</h3>
+          <p data-i18n="why.card1.desc">Rehberlerimiz ADAM Vakfı'nın araştırmacı kadrosundan. Anlatılan her hikâye belgelere dayanır.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏛️</div>
+          <h3 data-i18n="why.card2.title">Yerinden Anlatım</h3>
+          <p data-i18n="why.card2.desc">ADAM Vakfı Hamamönü'nde. Bu sokaklarda yaşıyor, çalışıyor ve üretiyoruz.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <h3 data-i18n="why.card3.title">Butik Deneyim</h3>
+          <p data-i18n="why.card3.desc">Küçük gruplarla, kişiye özel ilgi. Maksimum 15 kişilik turlarla samimi bir atmosfer.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🆓</div>
+          <h3 data-i18n="why.card4.title">Dijital Rehber Ücretsiz</h3>
+          <p data-i18n="why.card4.desc">Mobil uyumlu dijital rotamızı ücretsiz kullanın, kendi başınıza keşfedin.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== KEŞFET (3 Bölge) ========== -->
+  <section class="kesfet" id="kesfet">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="discover.tag">Rotalar</span>
+        <h2 class="section-title" data-i18n="discover.title">Keşfedilecek Bölgeler</h2>
+        <p class="section-desc" data-i18n="discover.desc">
+          Ankara'nın en eski yerleşim bölgesinde, üç ayrı rotada zamanda yolculuk.
+        </p>
+      </div>
+      <div class="bolgeler-grid">
+        <!-- Hamamönü -->
+        <article class="bolge-card">
+          <div class="bolge-image">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/e/e6/Hamam%C3%B6n%C3%BC.JPG" alt="Hamamönü" style="width:100%;height:100%;object-fit:cover;" loading="lazy" onerror="this.parentElement.classList.add('bolge-placeholder','hamamonu-bg');this.remove()">
+            <span class="bolge-badge" data-i18n="discover.card1.badge">Kültür & Sanat</span>
+          </div>
+          <div class="bolge-body">
+            <h3>Hamamönü</h3>
+            <p data-i18n="discover.card1.desc">Osmanlı'dan günümüze uzanan restore edilmiş konakları, Arnavut kaldırımlı sokakları, el sanatları atölyeleri ve kahvecileriyle Ankara'nın en otantik mahallesi.</p>
+            <ul class="bolge-highlights">
+              <li>🏠 Restore Osmanlı Konakları</li>
+              <li>☕ Tarihi Kahveciler Sokağı</li>
+              <li>🎨 El Sanatları Atölyeleri</li>
+              <li>🕌 Tacettin Sultan Camii</li>
+              <li>📖 Mehmet Akif Ersoy Evi</li>
+            </ul>
+            <a href="kesfet/hamamonu.html" class="btn-text" data-i18n="discover.detail">Detaylı Keşif Rehberi →</a>
+          </div>
+        </article>
+
+        <!-- Hamamarkası -->
+        <article class="bolge-card">
+          <div class="bolge-image">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_Castle_Slope_Historic_Houses_Panorama_2026.jpg?width=800" alt="Hamamarkası" style="width:100%;height:100%;object-fit:cover;" loading="lazy" onerror="this.parentElement.classList.add('bolge-placeholder','hamamarkasi-bg');this.remove()">
+            <span class="bolge-badge" data-i18n="discover.card2.badge">Tarih & Mimari</span>
+          </div>
+          <div class="bolge-body">
+            <h3>Hamamarkası</h3>
+            <p data-i18n="discover.card2.desc">Hamamönü'nün hemen ardında, restorasyonla yeniden hayat bulan tarihi yapıları, geleneksel Ankara evleri ve kültür-sanat mekânlarıyla keşfedilmeyi bekleyen saklı hazine.</p>
+            <ul class="bolge-highlights">
+              <li>🏛️ Restore Tarihi Yapılar</li>
+              <li>🪕 Geleneksel Ankara Evleri</li>
+              <li>🎭 Kültür Sanat Mekânları</li>
+              <li>🧵 Zanaatkâr Atölyeleri</li>
+              <li>🌳 Tarihi Çınaraltı</li>
+            </ul>
+            <a href="kesfet/hamamarkasi.html" class="btn-text" data-i18n="discover.detail">Detaylı Keşif Rehberi →</a>
+          </div>
+        </article>
+
+        <!-- Ankara Kalesi -->
+        <article class="bolge-card">
+          <div class="bolge-image">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_Kalesi_surları.jpg?width=800" alt="Ankara Kalesi" style="width:100%;height:100%;object-fit:cover;" loading="lazy" onerror="this.parentElement.classList.add('bolge-placeholder','kale-bg');this.remove()">
+            <span class="bolge-badge" data-i18n="discover.card3.badge">Panorama & Tarih</span>
+          </div>
+          <div class="bolge-body">
+            <h3>Ankara Kalesi</h3>
+            <p data-i18n="discover.card3.desc">MÖ 2. yüzyıldan bugüne uzanan surları, Anadolu Medeniyetleri Müzesi, panoramik Ankara manzarası ve kale içindeki otantik yaşamıyla şehrin tacı.</p>
+            <ul class="bolge-highlights">
+              <li>🏰 Tarihi Kale Surları</li>
+              <li>🏛️ Anadolu Medeniyetleri Müzesi</li>
+              <li>🌄 Panoramik Ankara Manzarası</li>
+              <li>🛍️ Kaleiçi Antikacılar Çarşısı</li>
+              <li>🍽️ Kale Restoranları</li>
+            </ul>
+            <a href="kesfet/ankara-kalesi.html" class="btn-text" data-i18n="discover.detail">Detaylı Keşif Rehberi →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== TURLAR ========== -->
+  <section class="turlar" id="turlar">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="tours.tag">Tur Seçenekleri</span>
+        <h2 class="section-title" data-i18n="tours.title">Size Uygun Keşif Yöntemi</h2>
+      </div>
+      <div class="turlar-grid">
+        <!-- Dijital Rehber -->
+        <div class="tur-card tur-free">
+          <div class="tur-header">
+            <span class="tur-badge-free" data-i18n="tours.card1.badge">Ücretsiz</span>
+            <h3 data-i18n="tours.card1.title">Dijital Keşif Rehberi</h3>
+            <p data-i18n="tours.card1.desc">Mobil uyumlu harita ve sesli anlatımla, kendi temponuzda keşfedin.</p>
+          </div>
+          <ul class="tur-features">
+            <li>📍 İnteraktif rota haritası</li>
+            <li>🎧 Duraklara göre sesli anlatım</li>
+            <li>📸 Fotoğraf noktası önerileri</li>
+            <li>📱 Mobil uyumlu, tarayıcıda çalışır</li>
+            <li>🇹🇷 🇬🇧 İki dil desteği</li>
+          </ul>
+          <a href="#" class="btn btn-outline btn-full" data-i18n="tours.card1.cta">Hemen Başla</a>
+        </div>
+
+        <!-- Rehberli Tur -->
+        <div class="tur-card tur-premium">
+          <div class="tur-header">
+            <span class="tur-badge-premium" data-i18n="tours.card2.badge">Randevulu</span>
+            <h3 data-i18n="tours.card2.title">Canlı Rehberli Tur</h3>
+            <p data-i18n="tours.card2.desc">ADAM Vakfı rehberleriyle, haftada 2 gün, butik gruplarla derinlemesine keşif.</p>
+          </div>
+          <ul class="tur-features">
+            <li>👨‍🏫 Akademisyen/uzman rehber</li>
+            <li>👥 Maksimum 15 kişilik grup</li>
+            <li>⏱️ Yaklaşık 3 saatlik rota</li>
+            <li>📅 Çarşamba & Cumartesi</li>
+            <li>🏛️ Müze girişleri dahil</li>
+            <li>☕ Tarihi kahvede mola</li>
+          </ul>
+          <a href="#rezervasyon" class="btn btn-primary btn-full" data-i18n="tours.card2.cta">Rezervasyon Yap</a>
+        </div>
+
+        <!-- Özel Grup -->
+        <div class="tur-card tur-group">
+          <div class="tur-header">
+            <span class="tur-badge-group" data-i18n="tours.card3.badge">Özel Grup</span>
+            <h3 data-i18n="tours.card3.title">Özel Grup Turları</h3>
+            <p data-i18n="tours.card3.desc">Okul, şirket veya özel gruplar için kişiselleştirilmiş tur deneyimi.</p>
+          </div>
+          <ul class="tur-features">
+            <li>🎯 İsteğe göre özelleştirilmiş rota</li>
+            <li>📅 Esnek gün ve saat</li>
+            <li>👥 Kalabalık gruplar için uygun</li>
+            <li>🍽️ Yemekli tur seçeneği</li>
+            <li>📋 Sertifika / katılım belgesi</li>
+          </ul>
+          <a href="#rezervasyon" class="btn btn-outline btn-full" data-i18n="tours.card3.cta">Bilgi & Teklif Al</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== GALERİ ========== -->
+  <section class="galeri" id="galeri">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="gallery.tag">Görsel Şölen</span>
+        <h2 class="section-title" data-i18n="gallery.title">Bölgeden Kareler</h2>
+      </div>
+    </div>
+    <div class="galeri-grid">
+      <!-- 1. Geniş: Ankara Kalesi Panoraması -->
+      <div class="galeri-item wide" style="background:var(--color-primary-dark);">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_Castle_Panorama_Alaeddin_Mosque_City_View_2026.jpg?width=1200" alt="Ankara Kalesi ve şehir manzarası" style="width:100%;height:100%;object-fit:cover;" loading="lazy" onerror="this.parentElement.style.background='linear-gradient(135deg,#1a2744,#3d2a1a,#b56341)';this.remove()">
+        <span>Ankara Kalesi & Şehir Manzarası</span>
+      </div>
+      <!-- 2. Ankara Kalesi Surları (detay) -->
+      <div class="galeri-item" style="background:#3d2a1a;">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_Kalesi_surları.jpg?width=800" alt="Kale surları detay" style="width:100%;height:100%;object-fit:cover;" loading="lazy" onerror="this.parentElement.style.background='linear-gradient(135deg,#3d2a1a,#b56341)';this.remove()">
+        <span>Kale Surları — Taş İşçiliği</span>
+      </div>
+      <!-- 3. Uzun: Hitit Rölyefi (Müze) -->
+      <div class="galeri-item tall" style="background:#5c3d2e;">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/HittiteBasRelief2Detail_AnkaraMuseumAnatolianCivilization.JPG?width=800" alt="Hitit rölyefi" style="width:100%;height:100%;object-fit:cover;" loading="lazy" onerror="this.parentElement.style.background='linear-gradient(135deg,#5c3d2e,#8b6914)';this.remove()">
+        <span>Hitit Rölyefi — Anadolu Medeniyetleri Müzesi</span>
+      </div>
+      <!-- 4. Tarihi Ankara Evleri -->
+      <div class="galeri-item" style="background:#6b4c3b;">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_Castle_Slope_Historic_Houses_Panorama_2026.jpg?width=800" alt="Tarihi Ankara evleri" style="width:100%;height:100%;object-fit:cover;" loading="lazy" onerror="this.parentElement.style.background='linear-gradient(135deg,#6b4c3b,#b56341)';this.remove()">
+        <span>Tarihi Ankara Evleri</span>
+      </div>
+      <!-- 5. Geniş: Kale Manzarası -->
+      <div class="galeri-item wide" style="background:#2d1f15;">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/View_from_Ankara_Castle.jpg?width=1200" alt="Kaleden Ankara manzarası" style="width:100%;height:100%;object-fit:cover;" loading="lazy" onerror="this.parentElement.style.background='linear-gradient(135deg,#2d1f15,#1a2744)';this.remove()">
+        <span>Kaleden Ankara Manzarası</span>
+      </div>
+      <!-- 6. Müze — Hitit Güneş Kursu -->
+      <div class="galeri-item" style="background:#4a3728;">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Anadolu_Medeniyetleri_Müzesi_Güneş_Kursu.jpg?width=800" alt="Hitit Güneş Kursu" style="width:100%;height:100%;object-fit:cover;" loading="lazy" onerror="this.parentElement.style.background='linear-gradient(135deg,#4a3728,#c9a96e)';this.remove()">
+        <span>Hitit Güneş Kursu — Müze</span>
+      </div>
+      <!-- 7. Ankara Kalesi 1993 (eski hali) -->
+      <div class="galeri-item" style="background:#333;">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_castle_walls_in_1993_01.jpg?width=800" alt="Ankara Kalesi 1993" style="width:100%;height:100%;object-fit:cover;filter:sepia(0.3);" loading="lazy" onerror="this.parentElement.style.background='linear-gradient(135deg,#333,#666)';this.remove()">
+        <span>Kale Surları — 1993 (Restorasyon Öncesi)</span>
+      </div>
+      <!-- 8. Uzun: Tarihi Kale İçi (1993) -->
+      <div class="galeri-item tall" style="background:#555;">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Ankara_castle_walls_in_1993_02.jpg?width=800" alt="Kale içi eski hali" style="width:100%;height:100%;object-fit:cover;filter:sepia(0.3);" loading="lazy" onerror="this.parentElement.style.background='linear-gradient(135deg,#555,#444)';this.remove()">
+        <span>Kaleiçi — 1993 (Restorasyon Öncesi)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== MİSAFİR FOTOĞRAFLARI ========== -->
+  <section class="misafir-fotograflar" id="misafir-fotograflar">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">📸 Misafirlerimizin Deklanşöründen</span>
+        <h2 class="section-title">Gezginlerimizin Gözünden Ankara</h2>
+        <p class="section-desc">
+          Turlarımıza katılan misafirlerimizin çektiği fotoğraflar. Siz de gezi sırasında çektiğiniz
+          kareleri <a href="mailto:adamvakfi@gmail.com?subject=ADAM%20Gezi%20Fotoğraf%20Paylaşımı&body=Ad%20Soyad%20(isteğe%20bağlı)%3A%0AFotoğraf%20açıklaması%3A%0A%0ANot%3A%20Fotoğraflarınızı%20e-posta%20ekine%20ekleyerek%20gönderebilirsiniz.%20İsminizin%20görünmesini%20istiyorsanız%20adınızı%20yazın.%0A%0AGönderdiğiniz%20fotoğraflar%20onaylandıktan%20sonra%20sitemizde%20yayınlanacaktır."
+             style="color:var(--color-gold-dark);text-decoration:underline;">adamvakfi@gmail.com</a>
+          adresine gönderin, burada yayınlayalım.
+        </p>
+      </div>
+      <div class="misafir-grid" id="misafirGrid">
+        <div class="misafir-empty" id="misafirEmpty">
+          <span style="font-size:3rem;">📷</span>
+          <p>Henüz misafir fotoğrafı yok.<br>İlk paylaşan siz olun!</p>
+          <a href="mailto:adamvakfi@gmail.com?subject=ADAM%20Gezi%20Fotoğraf%20Paylaşımı&body=Ad%20Soyad%20(isteğe%20bağlı)%3A%0AFotoğraf%20açıklaması%3A%0A%0AFotoğraflarınızı%20e-posta%20ekine%20ekleyin.%0AOnaylandıktan%20sonra%20sitemizde%20yayınlanacaktır."
+             class="btn btn-primary" style="margin-top:12px;">📤 Fotoğraf Gönder</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ROTA ========== -->
+  <section class="rota" id="rota">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="route.tag">Güzergah</span>
+        <h2 class="section-title" data-i18n="route.title">Yürüyüş Rotası</h2>
+        <p class="section-desc" data-i18n="route.desc">
+          ADAM Vakfı merkezinden başlayan, üç bölgeyi kapsayan yaklaşık 3.5 km'lik yürüyüş rotası.
+        </p>
+      </div>
+      <div class="rota-timeline">
+        <div class="rota-durak">
+          <div class="durak-numara">1</div>
+          <div class="durak-icerik">
+            <h4 data-i18n="route.stop1.title">ADAM Vakfı Merkezi</h4>
+            <p data-i18n="route.stop1.desc">Tur başlangıcı. Vakıf tanıtımı ve ikram.</p>
+          </div>
+        </div>
+        <div class="rota-durak">
+          <div class="durak-numara">2</div>
+          <div class="durak-icerik">
+            <h4>Hamamönü</h4>
+            <p data-i18n="route.stop2.desc">Restore konaklar, Tacettin Sultan Camii, Mehmet Akif Evi, sanat sokakları.</p>
+          </div>
+        </div>
+        <div class="rota-durak">
+          <div class="durak-numara">3</div>
+          <div class="durak-icerik">
+            <h4>Hamamarkası</h4>
+            <p data-i18n="route.stop3.desc">Geleneksel Ankara evleri, zanaatkâr atölyeleri, tarihi çınaraltı.</p>
+          </div>
+        </div>
+        <div class="rota-durak">
+          <div class="durak-numara">4</div>
+          <div class="durak-icerik">
+            <h4>Ankara Kalesi</h4>
+            <p data-i18n="route.stop4.desc">Kale surları, Anadolu Medeniyetleri Müzesi, panoramik manzara noktası.</p>
+          </div>
+        </div>
+        <div class="rota-durak">
+          <div class="durak-numara">★</div>
+          <div class="durak-icerik">
+            <h4 data-i18n="route.stop5.title">Kaleiçi Serbest Zaman</h4>
+            <p data-i18n="route.stop5.desc">Antikacılar çarşısı, kale restoranları ve serbest keşif. Tur sonu.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ADAM VAKFI ========== -->
+  <section class="vakif" id="vakif">
+    <div class="container">
+      <div class="vakif-banner">
+        <div class="vakif-content">
+          <span class="section-tag" data-i18n="foundation.tag">ADAM Vakfı</span>
+          <h2 class="section-title" data-i18n="foundation.title">Ankara Düşünce ve Araştırma Merkezi</h2>
+          <p data-i18n="foundation.desc1">
+            2007'den bu yana Hamamönü'nde; eğitim, araştırma, yayın ve kültür-sanat faaliyetleriyle
+            Ankara'nın entelektüel hayatına katkı sağlıyor.
+          </p>
+          <p data-i18n="foundation.desc2">
+            Cuma konferansları, ihtisas programı, dil eğitimleri, atölyeler ve akademik yayınlarıyla
+            ADAM Vakfı'nı yakından tanıyın.
+          </p>
+          <div class="vakif-buttons">
+            <a href="https://www.adam.org.tr" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="foundation.visit">ADAM Vakfı Web Sitesi</a>
+            <a href="https://www.adam.org.tr/iletisim" target="_blank" rel="noopener" class="btn btn-outline" data-i18n="foundation.contact">İletişim & Ulaşım</a>
+          </div>
+        </div>
+        <div class="vakif-logo-area">
+          <div class="vakif-logo-box">
+            <div class="vakif-logo-placeholder">ADAM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== REZERVASYON ========== -->
+  <section class="rezervasyon" id="rezervasyon">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="reservation.tag">Rezervasyon</span>
+        <h2 class="section-title" data-i18n="reservation.title">Rehberli Tur Randevusu</h2>
+        <p class="section-desc" data-i18n="reservation.desc">
+          Haftada 2 gün — Çarşamba ve Cumartesi günleri düzenlenen butik turlarımıza katılın.
+        </p>
+      </div>
+      <div class="rezervasyon-wrapper">
+        <div class="rezervasyon-info">
+          <div class="info-card">
+            <h4>📅 Tur Günleri</h4>
+            <p>Çarşamba & Cumartesi</p>
+          </div>
+          <div class="info-card">
+            <h4>⏰ Saat</h4>
+            <p>10:00 – 13:00 (yaklaşık 3 saat)</p>
+          </div>
+          <div class="info-card">
+            <h4>📍 Başlangıç</h4>
+            <p>ADAM Vakfı, Hamamönü, Altındağ</p>
+          </div>
+          <div class="info-card">
+            <h4>👥 Kontenjan</h4>
+            <p>Maksimum 15 kişi</p>
+          </div>
+        </div>
+        <form class="rezervasyon-form" id="rezervasyonForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adSoyad" data-i18n="form.name">Ad Soyad *</label>
+              <input type="text" id="adSoyad" required placeholder="Adınız Soyadınız">
+            </div>
+            <div class="form-group">
+              <label for="eposta" data-i18n="form.email">E-posta *</label>
+              <input type="email" id="eposta" required placeholder="ornek@posta.com">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="telefon" data-i18n="form.phone">Telefon</label>
+              <input type="tel" id="telefon" placeholder="05XX XXX XX XX">
+            </div>
+            <div class="form-group">
+              <label for="kisiSayisi" data-i18n="form.guests">Kişi Sayısı *</label>
+              <select id="kisiSayisi" required>
+                <option value="">Seçiniz</option>
+                <option value="1">1 Kişi</option>
+                <option value="2">2 Kişi</option>
+                <option value="3">3 Kişi</option>
+                <option value="4">4 Kişi</option>
+                <option value="5">5+ Kişi</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="turTarihi" data-i18n="form.date">Tercih Edilen Tarih *</label>
+              <input type="date" id="turTarihi" required>
+            </div>
+            <div class="form-group">
+              <label for="turTipi" data-i18n="form.tourType">Tur Tipi</label>
+              <select id="turTipi">
+                <option value="standart" data-i18n="form.tourStandard">Standart Tur (Bireysel)</option>
+                <option value="ozel-grup" data-i18n="form.tourGroup">Özel Grup Turu</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="mesaj" data-i18n="form.message">Mesajınız (isteğe bağlı)</label>
+            <textarea id="mesaj" rows="3" placeholder="Varsa ek belirtmek istedikleriniz..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="rezervasyonBtn">
+            <span data-i18n="form.submit">Rezervasyon Talebi Gönder</span>
+          </button>
+          <p class="form-notice" data-i18n="form.notice">
+            Talebiniz incelendikten sonra e-posta ile teyit edilecektir. Rehberli turlarımız şimdilik ücretsizdir.
+          </p>
+        </form>
+      </div>
+      <div id="rezervasyonMesaj" class="rezervasyon-mesaj hidden"></div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="container footer-container">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo">
+          <span class="logo-icon">◆</span>
+          <span class="logo-text">ADAM <strong>GEZİ</strong></span>
+        </a>
+        <p data-i18n="footer.desc">ADAM Vakfı bünyesinde, Ankara'nın tarihi kalbine entelektüel yolculuk.</p>
+        <div class="footer-social">
+          <a href="https://www.adam.org.tr" target="_blank" rel="noopener" title="ADAM Vakfı">🌐</a>
+          <a href="#" title="Twitter/X">𝕏</a>
+          <a href="#" title="Instagram">📷</a>
+          <a href="#" title="YouTube">▶️</a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <h4 data-i18n="footer.explore">Keşfet</h4>
+        <a href="#kesfet">Hamamönü</a>
+        <a href="#kesfet">Hamamarkası</a>
+        <a href="#kesfet">Ankara Kalesi</a>
+        <a href="#galeri">Galeri</a>
+      </div>
+      <div class="footer-links">
+        <h4 data-i18n="footer.tours">Turlar</h4>
+        <a href="#turlar" data-i18n="footer.digital">Dijital Rehber</a>
+        <a href="#turlar" data-i18n="footer.guided">Rehberli Tur</a>
+        <a href="#turlar" data-i18n="footer.group">Özel Grup</a>
+        <a href="#rezervasyon" data-i18n="footer.book">Rezervasyon</a>
+      </div>
+      <div class="footer-links">
+        <h4 data-i18n="footer.foundation">ADAM Vakfı</h4>
+        <a href="https://www.adam.org.tr" target="_blank" rel="noopener" data-i18n="footer.website">Web Sitesi</a>
+        <a href="https://www.adam.org.tr/kurumsal" target="_blank" rel="noopener" data-i18n="footer.about">Kurumsal</a>
+        <a href="https://www.adam.org.tr/egitimler" target="_blank" rel="noopener" data-i18n="footer.education">Eğitimler</a>
+        <a href="https://www.adam.org.tr/iletisim" target="_blank" rel="noopener" data-i18n="footer.contact">İletişim</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>© 2026 ADAM Gezi — Ankara Düşünce ve Araştırma Merkezi Vakfı. Tüm hakları saklıdır.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========== MOBİL MENU OVERLAY ========== -->
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-close" id="mobileClose">✕</button>
+    <ul>
+      <li><a href="#kesfet" data-i18n="nav.discover">Keşfet</a></li>
+      <li><a href="#turlar" data-i18n="nav.tours">Turlar</a></li>
+      <li><a href="#galeri" data-i18n="nav.gallery">Galeri</a></li>
+      <li><a href="#rota" data-i18n="nav.route">Rota</a></li>
+      <li><a href="#vakif" data-i18n="nav.foundation">ADAM Vakfı</a></li>
+      <li><a href="#rezervasyon" class="mobile-cta" data-i18n="nav.reservation">Rezervasyon</a></li>
+    </ul>
+  </div>
+
+  <!-- ========== DETAY MODAL ========== -->
+  <div class="detay-overlay hidden" id="detayOverlay">
+    <div class="detay-modal">
+      <button class="detay-close" id="detayClose">✕</button>
+      <div class="detay-modal-body" id="detayModalBody">
+        <div class="detay-loading">⏳ Yükleniyor...</div>
+      </div>
+      <div class="detay-modal-footer">
+        <button class="btn btn-outline-dark" id="detayKapatBtn">✕ Kapat</button>
+        <a href="#" class="btn btn-primary" id="detayTamSayfa" target="_blank">🔗 Tam Sayfada Aç</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== DAVET MEKTUBU MODAL ========== -->
+  <div class="davet-overlay hidden" id="davetOverlay">
+    <div class="davet-modal">
+      <button class="davet-close" id="davetClose">✕</button>
+      <div class="davet-content" id="davetContent">
+        <!-- QR kod ile birlikte JS tarafından doldurulacak -->
+      </div>
+      <div class="davet-actions">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ <span data-i18n="invitation.print">Yazdır</span></button>
+        <button class="btn btn-outline-dark" id="davetKapat">✕ <span data-i18n="invitation.close">Kapat</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/i18n.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
