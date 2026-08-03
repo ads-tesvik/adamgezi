@@ -228,7 +228,7 @@
 
 Saygılarımızla,
 ADAM Gezi Ekibi
-📍 ADAM Vakfı, Hacettepe Mh. Tanış Sk. No:2/A, Hamamönü Altındağ/Ankara
+📍 ADAM, Hacettepe Mh. Tanış Sk. No:2/A, Hamamönü Altındağ/Ankara
 📞 0-312 324 64 84</textarea></div>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-primary" onclick="sendEmail()">📤 Gönder</button>
@@ -696,8 +696,8 @@ ADAM Gezi Ekibi
           gorsel_url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Vista_de_Ankara,_Turquía,_2024-10-02,_DD_26-28_HDR.jpg?width=2560',
           baslik_tr: "Ankara'nın<br>Ruhunu Keşfedin",
           baslik_en: 'Discover the<br>Soul of Ankara',
-          alt_baslik_tr: "Hamamönü, Hamamarkası ve Ankara Kalesi'nin asırlık sokaklarında,<br>ADAM Vakfı'nın bilgi derinliğiyle tarihe dokunun.",
-          alt_baslik_en: 'Walk through centuries-old streets of Hamamönü, Hamamarkası and Ankara Castle,<br>guided by the intellectual depth of ADAM Foundation.'
+          alt_baslik_tr: "Hamamönü, Hamamarkası ve Ankara Kalesi'nin asırlık sokaklarında,<br>ADAM'nın bilgi derinliğiyle tarihe dokunun.",
+          alt_baslik_en: 'Walk through centuries-old streets of Hamamönü, Hamamarkası and Ankara Castle,<br>guided by the intellectual depth of ADAM.'
         },
         kesfet: {
           hamamonu: { gorsel_url:'https://upload.wikimedia.org/wikipedia/commons/e/e6/Hamam%C3%B6n%C3%BC.JPG', baslik:'Hamamönü', aciklama_tr:'Osmanlı\'dan günümüze uzanan restore edilmiş konakları, Arnavut kaldırımlı sokakları, el sanatları atölyeleri ve kahvecileriyle Ankara\'nın en otantik mahallesi.', aciklama_en:'Ankara\'s most authentic neighborhood featuring restored Ottoman mansions, cobblestone streets, artisan workshops and historic coffeehouses.' },
@@ -1009,9 +1009,9 @@ ADAM Gezi Ekibi
       const ad = opt?.dataset?.ad || 'Misafir';
       const tarih = opt ? fmtDate(tumRandevular.find(r=>String(r.id)===sel.value)?.tur_tarihi) : '';
       const sablonlar = {
-        onay: `Sayın ${ad},\n\n${tarih} tarihli tur rezervasyonunuz onaylanmıştır.\n\n📍 Buluşma: ADAM Vakfı, Hacettepe Mh. Tanış Sk. No:2/A, Hamamönü Altındağ/Ankara\n⏰ Saat: 10:00\n\nYanınızda rahat yürüyüş ayakkabısı bulundurmanızı öneririz.\n\nGörüşmek üzere!`,
+        onay: `Sayın ${ad},\n\n${tarih} tarihli tur rezervasyonunuz onaylanmıştır.\n\n📍 Buluşma: ADAM, Hacettepe Mh. Tanış Sk. No:2/A, Hamamönü Altındağ/Ankara\n⏰ Saat: 10:00\n\nYanınızda rahat yürüyüş ayakkabısı bulundurmanızı öneririz.\n\nGörüşmek üzere!`,
         iptal: `Sayın ${ad},\n\n${tarih} tarihli tur rezervasyonunuzla ilgili maalesef olumsuz bir durum oluşmuştur. En kısa sürede sizinle iletişime geçeceğiz.\n\nAnlayışınız için teşekkür ederiz.`,
-        davet: `Sayın ${ad},\n\n${tarih} tarihli tur rezervasyonunuz için QR kodlu davet mektubunuz hazır. Web sitemizden rezervasyon sayfasına girerek davet mektubunuzu görüntüleyebilir ve yazdırabilirsiniz.\n\n📍 Buluşma: ADAM Vakfı, Hamamönü\n⏰ Saat: 10:00\n\nGörüşmek üzere!`
+        davet: `Sayın ${ad},\n\n${tarih} tarihli tur rezervasyonunuz için QR kodlu davet mektubunuz hazır. Web sitemizden rezervasyon sayfasına girerek davet mektubunuzu görüntüleyebilir ve yazdırabilirsiniz.\n\n📍 Buluşma: ADAM, Hamamönü\n⏰ Saat: 10:00\n\nGörüşmek üzere!`
       };
       document.getElementById('emailMesaj').value = sablonlar[tip] + '\n\nSaygılarımızla,\nADAM Gezi Ekibi\n📍 Hacettepe Mh. Tanış Sk. No:2/A, Hamamönü Altındağ/Ankara\n📞 0-312 324 64 84';
     }
